@@ -62,9 +62,12 @@ export async function run(): Promise<void> {
 
     const repo = new GithubRepo(token, repoName, gitRef)
     const tags = await repo.listTags()
-    const versions = tags.data.map((tag: (typeof tags.data)[0]) =>
-      tag.ref.replace('refs/tags/v', '')
-    )
+    // Only full semver tags are releases. A floating major tag such as v1,
+    // which a repository may move to its latest 1.x release, is skipped:
+    // semver cannot compare it and it is not a version to bump from.
+    const versions = tags.data
+      .map((tag: (typeof tags.data)[0]) => tag.ref.replace('refs/tags/v', ''))
+      .filter((v: string) => semver.valid(v) !== null)
     // With no version tags this is the first release: bump from 0.0.0 and
     // there is no previous tag to generate release notes from.
     const hasPrevious = versions.length > 0

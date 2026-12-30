@@ -143,6 +143,35 @@ describe('main.ts', () => {
     })
   })
 
+  describe('with a floating major tag', () => {
+    beforeEach(() => github.withTags(['v0.1.0', 'v1.0.0', 'v1']))
+
+    it('skips it and bumps from the newest semver tag', async () => {
+      inputs.version = 'minor'
+
+      await run()
+
+      expect(core.setFailed).not.toHaveBeenCalled()
+      expect(outputs()).toMatchObject({
+        version: '1.1.0',
+        tag: 'v1.1.0',
+        'previous-version': '1.0.0',
+        'previous-tag': 'v1.0.0'
+      })
+    })
+
+    it('generates release notes since the newest semver tag', async () => {
+      inputs.version = 'minor'
+
+      await run()
+
+      expect(releaseNotesParams()).toMatchObject({
+        tag_name: 'v1.1.0',
+        previous_tag_name: 'v1.0.0'
+      })
+    })
+  })
+
   it('fails on a version that is neither semver nor a release type', async () => {
     github.withTags([])
     inputs.version = 'this is not a version'
