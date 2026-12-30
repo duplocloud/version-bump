@@ -21,5 +21,5 @@ and this project adheres to
 
 - a repository with no version tags bumps from 0.0.0 and its release notes skip
   the previous tag
-- tags that are not full semver versions, such as a floating `v1` major tag, are
+- tags that are not full SemVer versions, such as a floating `v1` major tag, are
   skipped instead of failing the bump with `Invalid Version: 1`
